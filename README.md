@@ -56,14 +56,14 @@ screenshots/                      # 压缩后的站点截图
 
 ```bash
 cd portal-app
-npm install
+npm ci
 npm run build
 python3 scripts/postprocess.py   # 生成带 __SF_PORTAL_*__ 占位符的产物
 ```
 
 ## 部署
 
-见 [docs/部署说明.md](docs/部署说明.md)。大致流程：
+在测试 WordPress 站点上备份插件目录，再将构建生成的 HTML 和 JS 复制到对应位置。下列命令中的服务器和插件路径需要按自己的环境填写。更多背景见[部署说明](docs/部署说明.md)。
 
 ```bash
 PKG=/path/to/wp-content/plugins/still-floating-portal
@@ -82,6 +82,8 @@ scp portal-app/dist/assets/index-*.js server:$PKG/portal/assets/
 
 代码以 [MIT](LICENSE) 许可开源。第三方库、主题与文案素材遵循各自许可。
 
-## 公开版本说明
+## 2026-11-18 公开版更新
 
-部署参数使用示例值。公开范围见 [PUBLIC_SCOPE.md](PUBLIC_SCOPE.md)，通用框架和路线见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 与 [docs/ROADMAP.md](docs/ROADMAP.md)。
+保留 3D 开屏源码、WordPress 插件及截图，补充公开范围、架构与路线，部署文档改用示例地址。 [查看更新提交](https://github.com/zts8989898937-coder/stillfloating-blog/commit/4fcb1a7889101a142e25b8cb80c1675e6cae3ca9)
+
+[公开范围](PUBLIC_SCOPE.md) · [架构说明](docs/ARCHITECTURE.md) · [后续路线](docs/ROADMAP.md)
