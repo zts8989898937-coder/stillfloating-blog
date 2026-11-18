@@ -81,3 +81,7 @@ scp portal-app/dist/assets/index-*.js server:$PKG/portal/assets/
 ## 许可
 
 代码以 [MIT](LICENSE) 许可开源。第三方库、主题与文案素材遵循各自许可。
+
+## 公开版本说明
+
+部署参数使用示例值。公开范围见 [PUBLIC_SCOPE.md](PUBLIC_SCOPE.md)，通用框架和路线见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 与 [docs/ROADMAP.md](docs/ROADMAP.md)。
