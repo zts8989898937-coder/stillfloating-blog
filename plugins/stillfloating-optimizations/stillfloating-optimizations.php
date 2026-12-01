@@ -2,13 +2,13 @@
 /**
  * Plugin Name: Still Floating Optimizations
  * Description: 阿狸博客的字体、脚本依赖、手机看板娘与播放器优化。停用即可恢复主题原有行为。
- * Version: 1.4.1
+ * Version: 1.4.9
  * Author: Still Floating
  * License: GPL-3.0-or-later
  */
 namespace StillFloating\Optimizations;
 if (!defined('ABSPATH')) { exit; }
-const VERSION = '1.4.1';
+const VERSION = '1.4.9';
 require_once __DIR__ . '/playlist.php';
 require_once __DIR__ . '/friends-import.php';
 require_once __DIR__ . '/music-writer.php';

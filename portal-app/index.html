@@ -37,9 +37,20 @@
       background: var(--ground);
       font: 16px/1.65 var(--font-body);
       -webkit-font-smoothing: antialiased;
+      /* 入口页不走 wp_head，全站禁选的 mu-plugin 覆盖不到这里，必须自己在 portal 里写死。 */
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
     }
     a { color: inherit; text-decoration: none; }
     a, button { -webkit-tap-highlight-color: transparent; }
+    /* 链接保留长按菜单（在新标签打开 / 复制链接），只关掉文字拖选。 */
+    a { -webkit-touch-callout: default; }
+    input, textarea, select, [contenteditable="true"] {
+      -webkit-user-select: text;
+      user-select: text;
+    }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 8px; }
     ::selection { color: var(--ground); background: var(--peach); }
 
@@ -101,22 +112,53 @@
       position: absolute;
       z-index: 0;
       top: 48%;
-      left: 53%;
-      width: min(53vw, 72vh);
+      left: 52%;
+      width: min(55vw, 74vh);
       aspect-ratio: 1;
       transform: translate(-50%, -50%);
+      transition: width 620ms var(--ease-out);
     }
+    .portal-wrap::before,
+    .portal-wrap::after {
+      content: "";
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      pointer-events: none;
+      transition: opacity 420ms var(--ease-out), transform 620ms var(--ease-out);
+    }
+    .portal-wrap::before {
+      border: 1px dashed color-mix(in oklch, var(--paper) 11%, transparent);
+      opacity: .75;
+    }
+    .portal-wrap::after {
+      inset: -24px;
+      background:
+        linear-gradient(var(--accent), var(--accent)) 50% 0 / 1px 10px no-repeat,
+        linear-gradient(var(--accent), var(--accent)) 50% 100% / 1px 10px no-repeat,
+        linear-gradient(var(--accent), var(--accent)) 0 50% / 10px 1px no-repeat,
+        linear-gradient(var(--accent), var(--accent)) 100% 50% / 10px 1px no-repeat;
+      opacity: .42;
+    }
+    body.has-active-body .portal-wrap { width: min(90vw, 92vh); }
+    body.has-active-body .portal-wrap::before,
+    body.has-active-body .portal-wrap::after,
+    body.is-exploring .portal-wrap::after { opacity: .16; }
     .portal {
       position: relative;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      border: 1px solid color-mix(in oklch, var(--paper) 45%, transparent);
+      border: 1px solid color-mix(in oklch, var(--paper) 34%, transparent);
       border-radius: 50%;
-      background: radial-gradient(circle at 48% 42%, var(--night-1), var(--ground) 70%);
-      box-shadow: 0 0 100px color-mix(in oklch, var(--deep-blue) 18%, transparent), inset 0 0 80px color-mix(in oklch, var(--ground) 60%, transparent);
+      background:
+        radial-gradient(circle at 46% 42%, color-mix(in oklch, var(--deep-blue) 26%, var(--night-1)), var(--ground) 72%);
+      box-shadow:
+        0 0 120px color-mix(in oklch, var(--deep-blue) 22%, transparent),
+        0 0 42px color-mix(in oklch, var(--ember) 8%, transparent),
+        inset 0 0 84px color-mix(in oklch, var(--ground) 58%, transparent);
       transform: translate3d(var(--portal-x, 0), var(--portal-y, 0), 0);
-      transition: transform 240ms var(--ease-out);
+      transition: transform 240ms var(--ease-out), border-color 300ms ease-out;
     }
     .portal::after {
       content: "";
@@ -124,20 +166,13 @@
       inset: 0;
       border-radius: 50%;
       pointer-events: none;
-      box-shadow: inset 18px 0 45px color-mix(in oklch, var(--ground) 65%, transparent), inset -8px 0 24px color-mix(in oklch, var(--paper) 5%, transparent);
+      box-shadow:
+        inset 18px 0 48px color-mix(in oklch, var(--ground) 60%, transparent),
+        inset -10px 0 28px color-mix(in oklch, var(--paper) 9%, transparent);
     }
     #planet-system { display: block; width: 100%; height: 100%; }
-    .portal-label {
-      position: absolute;
-      z-index: 2;
-      right: 5%;
-      top: 49%;
-      font: 500 12px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
-      letter-spacing: .16em;
-      color: var(--muted);
-      transform: rotate(90deg);
-      transform-origin: right center;
-    }
+    body.has-active-body #planet-system { animation: orbit-focus-in 300ms ease-out both; }
+    @keyframes orbit-focus-in { from { opacity: .45; } to { opacity: 1; } }
 
     .title {
       position: absolute;
@@ -147,16 +182,17 @@
       font-family: var(--font-display);
       font-weight: 100;
       text-transform: uppercase;
-      letter-spacing: -.065em;
-      line-height: .78;
+      letter-spacing: -.055em;
+      line-height: .8;
     }
     .title-line {
       position: absolute;
       white-space: nowrap;
-      font-size: clamp(76px, 13.4vw, 230px);
+      font-size: clamp(72px, 12.6vw, 214px);
       animation: word-in 1.05s var(--ease-out) both;
       transform-origin: 50% 100%;
-      text-shadow: .012em 0 color-mix(in oklch, var(--deep-blue) 28%, transparent);
+      color: color-mix(in oklch, var(--paper) 96%, transparent);
+      text-shadow: 0 0 36px color-mix(in oklch, var(--deep-blue) 22%, transparent);
     }
     .title-line .glyph { display: inline-block; min-width: .12em; transition: transform 160ms var(--ease-out), opacity 160ms ease-out; }
     .title-line::before, .title-line::after {
@@ -168,14 +204,12 @@
       font: inherit;
       letter-spacing: inherit;
     }
-    .title-line::before { color: var(--peach); transform: translateX(-.018em); clip-path: inset(18% 0 58% 0); }
-    .title-line::after { color: #83b8ca; transform: translateX(.022em); clip-path: inset(63% 0 13% 0); }
-    .title-line.is-glitching::before { animation: glitch-slice 280ms steps(2, end) both; }
-    .title-line.is-glitching::after { animation: glitch-slice 280ms 40ms steps(2, end) reverse both; }
-    .title-line.is-glitching .glyph:nth-child(3n) { transform: translateY(-.035em); }
-    .title-line.is-glitching .glyph:nth-child(4n) { transform: translateX(.025em); }
-    .title-still { top: 22%; left: 3.3vw; animation-delay: .08s; }
-    .title-floating { right: 3.8vw; bottom: 20%; animation-delay: .2s; }
+    .title-line::before { color: var(--peach); transform: translateX(-.01em); clip-path: inset(22% 0 58% 0); }
+    .title-line::after { color: #83b8ca; transform: translateX(.012em); clip-path: inset(64% 0 14% 0); }
+    .title-line.is-glitching::before { animation: glitch-slice 240ms steps(2, end) both; }
+    .title-line.is-glitching::after { animation: glitch-slice 240ms 30ms steps(2, end) reverse both; }
+    .title-still { top: 21%; left: 3.8vw; animation-delay: .08s; }
+    .title-floating { right: 4vw; bottom: 21%; animation-delay: .2s; }
     .title-floating::after {
       content: "";
       display: inline-block;
@@ -226,13 +260,57 @@
       position: absolute;
       z-index: 6;
       right: 4.2vw;
-      bottom: max(6vh, env(safe-area-inset-bottom));
+      bottom: max(5.6vh, env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      gap: 10px;
-      width: min(340px, 38vw);
+      gap: 12px;
+      width: min(350px, 38vw);
       animation: soft-in 1.2s .82s var(--ease-out) both;
+    }
+    .quick-orbits {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font: 500 11px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+      letter-spacing: .12em;
+    }
+    .quick-orbit {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 0;
+      border: 0;
+      background: transparent;
+      color: color-mix(in oklch, var(--muted) 82%, transparent);
+      font: inherit;
+      letter-spacing: inherit;
+      cursor: pointer;
+      transition: color 180ms ease-out;
+    }
+    .quick-orbit::before {
+      content: "";
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: color-mix(in oklch, var(--paper) 35%, transparent);
+      transition: background 180ms ease-out, transform 180ms var(--ease-out);
+    }
+    .quick-orbit:hover,
+    .quick-orbit:focus-visible {
+      color: var(--paper);
+    }
+    .quick-orbit:hover::before,
+    .quick-orbit:focus-visible::before {
+      background: var(--accent);
+      transform: scale(1.35);
+    }
+    .quick-orbit-sep {
+      color: color-mix(in oklch, var(--paper) 20%, transparent);
+      user-select: none;
     }
     .enter {
       position: relative;
@@ -378,7 +456,115 @@
     body.is-exploring .title, body.is-exploring .lyric-mark { opacity: .08; transition: opacity 450ms ease-out; }
     body.is-exploring .portal { border-color: color-mix(in oklch, var(--paper) 65%, transparent); }
     body.is-exploring #reset-view { display: inline-block; }
+    /* 「更多轨道」= 全景：圆窗长满屏，六条轨道全露，标签亮起来。 */
+    body.is-exploring .portal-wrap { width: min(90vw, 92vh); }
     body.is-exploring .gravity-note { opacity: .85; }
+    /* 星轨入口：常驻小标签 + 单张共享信息卡，没有引导线。 */
+    #orbit-labels { position: fixed; inset: 0; z-index: 11; pointer-events: none; }
+    .orbit-body {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      will-change: transform;
+    }
+    /* 星体名字：贴着星体，始终可见；检视时只留被检视那颗。 */
+    .orbit-tag {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      padding: 3px 7px 3px 5px;
+      border: 0;
+      background: linear-gradient(90deg, rgba(5, 8, 12, .95), rgba(5, 8, 12, .72));
+      color: var(--paper);
+      font: 500 8.5px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
+      letter-spacing: .17em;
+      white-space: nowrap;
+      cursor: pointer;
+      pointer-events: auto;
+      opacity: .86;
+      transition: opacity 220ms ease-out, color 220ms ease-out;
+    }
+    /* 星体旁不挂文字：名字只在卡片里。 */
+    .orbit-tag { display: none !important; }
+    .orbit-tag:hover, .orbit-tag:focus-visible { opacity: 1; }
+    .orbit-body.is-active .orbit-tag { opacity: 1; }
+    body.has-active-body .orbit-body:not(.is-active) .orbit-tag { opacity: 0; pointer-events: none; }
+    .tag-dot { width: 3px; height: 3px; border: 1px solid currentColor; border-radius: 50%; align-self: center; }
+    .orbit-body.is-active .tag-dot { background: var(--accent); border-color: var(--accent); }
+    .tag-index { font-size: 7.5px; opacity: .5; letter-spacing: .1em; }
+    .tag-code { letter-spacing: .16em; }
+    .tag-cn { font-family: var(--font-body); font-size: 10.5px; letter-spacing: .06em; color: color-mix(in oklch, var(--paper) 78%, var(--muted)); }
+    .orbit-body.is-active .tag-cn { color: color-mix(in oklch, var(--paper) 80%, var(--muted)); }
+    body.is-exploring .orbit-tag { opacity: .9; }
+    /* 检视时清场：屏幕上只留轨道、放大后的星和它的卡片。 */
+    body.has-active-body .title,
+    body.has-active-body .masthead,
+    body.has-active-body .signal-tag,
+    body.has-active-body .chinese-name,
+    body.has-active-body .intro,
+    body.has-active-body .entries,
+    body.has-active-body .view-controls,
+    body.has-active-body .portal-label,
+    body.has-active-body .coordinate,
+    body.has-active-body #gravity-note,
+    body.has-active-body #orbit-toast { opacity: 0 !important; visibility: hidden; transition: opacity 300ms ease-out; }
+    .orbit-card {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 218px;
+      padding: 11px 13px 11px;
+      border-left: 1px solid var(--accent);
+      background: rgba(5, 8, 12, .86);
+      color: var(--paper);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-5px) scale(.99);
+      transition: opacity 200ms ease-out, transform 260ms var(--ease-out);
+    }
+    .orbit-card.is-visible { opacity: 1; transform: none; pointer-events: auto; }
+    .card-head { display: flex; align-items: baseline; gap: 7px; }
+    .card-index { font: 500 8px/1 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .14em; color: var(--accent); }
+    .card-kicker { font: 500 8px/1.3 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .18em; color: var(--muted); text-transform: uppercase; }
+    .card-title { display: block; margin-top: 7px; font-size: 14px; font-weight: 400; letter-spacing: .06em; }
+    .card-note:empty { display: none; }
+    .card-note { margin-top: 4px; font: 400 11px/1.65 var(--font-serif); letter-spacing: .04em; color: var(--muted); }
+    .card-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 9px;
+      padding-top: 7px;
+      border-top: 1px solid color-mix(in oklch, var(--paper) 14%, transparent);
+      font: 500 8.5px/1.3 ui-monospace, SFMono-Regular, Consolas, monospace;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--paper);
+    }
+    .card-cta .cta-arrow { opacity: .55; }
+    .orbit-card.is-locked { border-left-color: color-mix(in oklch, var(--paper) 24%, transparent); }
+    .orbit-card.is-locked .card-cta { color: var(--muted); }
+    .orbit-card.is-locked .card-index { color: var(--muted); }
+    .orbit-card.is-denied { border-left-color: var(--peach); }
+    .orbit-card.is-denied .card-cta { color: var(--peach); }
+    .orbit-card.is-denied .card-index { color: var(--peach); }
+    body.orbit-hit, body.orbit-hit .portal-wrap { cursor: pointer; }
+    body.orbit-hit #cursor { opacity: 0; }
+    #orbit-toast { position: fixed; z-index: 12; left: 50%; bottom: 58px; transform: translateX(-50%); opacity: 0;
+      color: var(--accent); font: 500 10px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+      letter-spacing: .18em; white-space: nowrap; transition: opacity 220ms ease-out; pointer-events: none; }
+    #orbit-toast.is-visible { opacity: 1; }
+    body:has(#orbit-toast.is-visible) #gravity-note { opacity: 0; }
+    .enter[hidden] { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      #orbit-labels .orbit-tag, #orbit-labels .orbit-card { transition: none; }
+    }
     .title, .lyric-mark { transition: opacity 450ms ease-out; }
     body.gravity-reversed .gravity-note { color: var(--peach); opacity: 1; }
     body.gravity-reversed .portal { box-shadow: 0 0 120px color-mix(in oklch, var(--peach) 12%, transparent), inset 0 0 80px color-mix(in oklch, var(--ground) 60%, transparent); }
@@ -457,19 +643,36 @@
       body, a { cursor: none; }
     }
     @media (max-width: 700px) {
+      .orbit-main { font-size: 9px; }
+      .orbit-sub { font-size: 7px; }
       .masthead { padding: max(20px, env(safe-area-inset-top)) 22px 0; gap: 12px; font-size: 12px; letter-spacing: .08em; }
       .masthead-note { max-width: 120px; }
       .masthead-disciplines { display: none; }
       .portal-wrap { top: 45%; left: 52%; width: min(86vw, 54vh); }
+      /* 手机上圆窗小，名字只留中文，缩到一行放得下。 */
+      .orbit-tag { font-size: 7px; padding: 2px 5px 2px 4px; letter-spacing: .08em; }
+      .orbit-tag .tag-code { display: none; }
+      .orbit-tag .tag-cn { font-size: 10px; letter-spacing: .04em; }
+      body.has-active-body .portal-wrap,
+      body.is-exploring .portal-wrap { width: min(96vw, 68vh); }
+      /* 手机上信息卡挂在圆窗下沿，会压住 FLOATING 与引言，检视时先让它们退场。 */
+      body.has-active-body .title-floating,
+      body.has-active-body .intro,
+      body.has-active-body .signal-tag,
+      body.has-active-body .chinese-name,
+      body.has-active-body .masthead-note { opacity: 0 !important; visibility: hidden; transition: opacity 180ms ease-out; }
+      #orbit-labels .orbit-card { background: rgba(5, 8, 12, .92); }
       .portal-label { display: none; }
       .title-line { font-size: clamp(64px, 20.5vw, 110px); line-height: .82; }
       .title-still { top: 20%; left: 18px; }
       .title-floating { right: auto; left: 18px; bottom: 27%; }
-      .chinese-name { top: 45%; left: auto; right: 22px; font-size: 12px; }
-      .intro { left: 22px; bottom: calc(max(96px, env(safe-area-inset-bottom)) + 12px); max-width: 290px; }
+      /* 手机上圆窗里要塞六个名字，这句歌词让位。 */
+      .chinese-name { display: none; }
+      .intro { left: 22px; bottom: calc(max(134px, env(safe-area-inset-bottom) + 116px)); max-width: 290px; }
       .intro p { font-size: 14px; line-height: 1.7; }
-      .entries { left: 22px; right: 22px; bottom: max(18px, env(safe-area-inset-bottom)); width: auto; flex-direction: row; align-items: stretch; gap: 14px; }
-      .enter { flex: 1 1 0; min-width: 0; min-height: 54px; gap: 10px; }
+      .entries { left: 22px; right: 22px; bottom: max(18px, env(safe-area-inset-bottom)); width: auto; flex-direction: column; align-items: stretch; gap: 8px; }
+      .quick-orbits { justify-content: flex-start; gap: 4px 10px; font-size: 10px; }
+      .enter { flex: 1 1 0; min-width: 0; min-height: 48px; gap: 10px; }
       .enter-main { display: none; }
       .enter-sub { font-size: 13px; letter-spacing: .14em; color: var(--paper); }
       .enter-quiz .enter-sub { color: color-mix(in oklch, var(--accent) 82%, var(--paper)); }
@@ -477,7 +680,7 @@
       .star-chart { opacity: .13; }
       .signal-tag { top: 15%; right: 22px; font-size: 9px; }
       .coordinate { display: none; }
-      .gravity-note { bottom: 88px; font-size: 9px; }
+      .gravity-note { bottom: calc(max(106px, env(safe-area-inset-bottom) + 92px)); font-size: 9px; }
       .view-controls { top: calc(max(20px, env(safe-area-inset-top)) + 58px); left: 22px; right: auto; bottom: auto; flex-direction: row; align-items: center; gap: 16px; font-size: 9px; }
       body.is-exploring .intro { opacity: .16; transition: opacity 450ms ease-out; }
     }
@@ -499,7 +702,10 @@
       .cursor { display: none; }
       body, a { cursor: auto; }
     }
-  </style>
+    /* keep taps as taps: no double-tap zoom on the canvas / labels */
+  #space, #planet-system, #orbit-labels, .orbit-tag, .enter, #explore-view { touch-action: manipulation; }
+  .orbit-label, .enter, #explore-view { -webkit-tap-highlight-color: transparent; }
+</style>
 </head>
 <body>
   <main class="scene" aria-label="Still Floating 网站入口">
@@ -515,17 +721,13 @@
     </svg>
 
     <header class="masthead">
-      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>STILL FLOATING / 001</span></div>
-      <p class="masthead-note"><span class="masthead-disciplines">Words · Sound · Code<br></span>THIS LIFE</p>
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>STILL FLOATING</span></div>
+      <p class="masthead-note"><span class="masthead-disciplines">Words · Sound · Code</span></p>
     </header>
 
-    <div class="signal-tag" aria-hidden="true">SIGNAL 001 / DRIFTING</div>
-    <div class="coordinate" aria-hidden="true">34.8° N · AN UNMAPPED ORBIT</div>
-
-    <div class="portal-wrap" id="gravity-trigger" role="button" tabindex="0" aria-label="星球：连续激活三次可反转引力">
+    <div class="portal-wrap" id="gravity-trigger" role="button" tabindex="0" aria-label="星球：点击星体进入对应站点，连续激活三次可反转引力">
       <div class="portal" id="portal">
         <canvas id="planet-system"></canvas>
-        <span class="portal-label">BITTER SWEET / THIS LIFE</span>
       </div>
     </div>
 
@@ -533,36 +735,45 @@
       <span class="title-line title-still" data-text="Still">Still</span>
       <span class="title-line title-floating" data-text="Floating">Floating</span>
     </h1>
-    <div class="chinese-name lyric-mark" aria-hidden="true"><span>BITTER</span><span>SWEET</span></div>
 
     <div class="intro">
-      <div class="intro-kicker">A TUNNEL VIEW WITHOUT ANY SIGNAL</div>
+      <div class="intro-kicker">STILL FLOATING / 失重空间</div>
       <p>It’s a bitter sweet symphony,<br>this life.</p>
     </div>
 
+    <div id="orbit-labels" aria-label="轨道站点入口">
+      <div class="orbit-card" id="orbit-card" role="group" aria-live="polite">
+        <div class="card-head"><span class="card-index" id="card-index"></span><span class="card-kicker" id="card-kicker"></span></div>
+        <strong class="card-title" id="card-title"></strong>
+        <p class="card-note" id="card-note"></p>
+        <div class="card-cta"><span id="card-cta"></span><span class="cta-arrow" aria-hidden="true">↗</span></div>
+      </div>
+    </div>
     <nav class="entries" aria-label="站点入口">
-      <a class="enter" id="enter" data-entry="blog" href="https://stillfloating.top/?sf_blog=1" aria-label="进入 Still Floating 博客">
+      <div class="quick-orbits" aria-label="轨道直达">
+        <button type="button" class="quick-orbit" data-target="#enter-quiz">刷题</button>
+        <span class="quick-orbit-sep" aria-hidden="true">/</span>
+        <button type="button" class="quick-orbit" data-target="#enter-music">音乐馆</button>
+        <span class="quick-orbit-sep" aria-hidden="true">/</span>
+        <button type="button" class="quick-orbit" data-target="#enter-workspace">工作区</button>
+      </div>
+      <a class="enter" id="enter-blog" data-entry="blog" href="https://stillfloating.top/?sf_blog=1" aria-label="进入 Still Floating 博客">
         <span class="enter-copy">
-          <span class="enter-main">TRYING TO MAKE ENDS MEET</span>
-          <span class="enter-sub">BLOG / 博客</span>
-        </span>
-        <svg class="enter-arrow" viewBox="0 0 26 26" fill="none" aria-hidden="true">
-          <path d="M5 21 21 5M8 5h13v13" stroke="currentColor" stroke-width="1.2"/>
-        </svg>
-      </a>
-      <a class="enter enter-quiz" id="enter-quiz" data-entry="quiz" href="https://quiz.stillfloating.top/" aria-label="进入刷题站">
-        <span class="enter-copy">
-          <span class="enter-main">PRACTICE MAKES PERFECT</span>
-          <span class="enter-sub">QUIZ / 刷题</span>
+          <span class="enter-main">进入博客</span>
+          <span class="enter-sub">BLOG / 文字与记录</span>
         </span>
         <svg class="enter-arrow" viewBox="0 0 26 26" fill="none" aria-hidden="true">
           <path d="M5 21 21 5M8 5h13v13" stroke="currentColor" stroke-width="1.2"/>
         </svg>
       </a>
     </nav>
+    <a class="enter" id="enter-quiz" data-entry="quiz" href="https://quiz.stillfloating.top/" hidden>QUIZ</a>
+    <a class="enter" id="enter-music" data-entry="music" href="https://stillfloating.top/music/" hidden>MUSIC</a>
+    <a class="enter" id="enter-workspace" data-entry="workspace" href="/workspace/" hidden>WORKSPACE</a>
+    <div class="gravity-note" id="orbit-toast" role="status" aria-live="polite" aria-atomic="true"></div>
     <div class="view-controls" aria-label="星系观察控件">
       <button class="view-button" id="reset-view" type="button" aria-label="复位星系观察角度">RESET / 复位</button>
-      <button class="view-button" id="explore-view" type="button" aria-pressed="false">ORBIT VIEW / 环视星系</button>
+      <button class="view-button" id="explore-view" type="button" aria-pressed="false">MORE ORBITS / 更多轨道</button>
     </div>
     <div class="gravity-note" id="gravity-note" role="status" aria-live="polite">GRAVITY / NOMINAL</div>
   </main>

@@ -1092,8 +1092,12 @@
 
     function update(){
       scrollFrame=0;
-      if(content){
-        var rect=content.getBoundingClientRect(),total=Math.max(1,rect.height-window.innerHeight*0.5),scrolled=Math.min(Math.max(0,-rect.top+window.innerHeight*0.25),total);
+      var rect=content?content.getBoundingClientRect():null;
+      var tops=pairs.map(function(p){return p.h?p.h.getBoundingClientRect().top:null;});
+      var contentBottom=rect?rect.bottom:0;
+
+      if(rect){
+        var total=Math.max(1,rect.height-window.innerHeight*0.5),scrolled=Math.min(Math.max(0,-rect.top+window.innerHeight*0.25),total);
         var pct=Math.min(100,Math.max(0,Math.round(scrolled/total*100)));
         if(bar&&bar.firstElementChild)bar.firstElementChild.style.width=pct+'%';
         document.querySelectorAll('[data-sf-toc-pct]').forEach(function(el){el.textContent=pct+'%';});
@@ -1101,14 +1105,14 @@
       if(!pairs.length)return;
       var activeIdx=0;
       var threshold=130;
-      var allZero=pairs.length>1&&pairs.every(function(p){return !p.h||p.h.getBoundingClientRect().top===0;});
+      var allZero=pairs.length>1&&tops.every(function(t){return t===null||t===0;});
       if(!allZero){
-        pairs.forEach(function(p,idx){
-          if(p.h&&p.h.getBoundingClientRect().top<=threshold)activeIdx=idx;
+        tops.forEach(function(t,idx){
+          if(t!==null&&t<=threshold)activeIdx=idx;
         });
       }
-      var curTop=pairs[activeIdx].h.getBoundingClientRect().top;
-      var nextTop=(pairs[activeIdx+1]&&pairs[activeIdx+1].h)?pairs[activeIdx+1].h.getBoundingClientRect().top:(content.getBoundingClientRect().bottom);
+      var curTop=tops[activeIdx]!==null?tops[activeIdx]:0;
+      var nextTop=(tops[activeIdx+1]!==undefined&&tops[activeIdx+1]!==null)?tops[activeIdx+1]:contentBottom;
       var span=Math.max(1,nextTop-curTop);
       var sectionProgress=Math.min(1,Math.max(0.15,(threshold-curTop)/span));
 
